@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CALC//OS — Advanced Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Animated background layers -->
+  <div class="bg-grid"></div>
+  <div class="bg-scanlines"></div>
+  <div class="bg-vignette"></div>
+  <div class="water-layer" id="waterLayer"></div>
+
+  <div class="terminal-wrapper">
+
+    <!-- Top bar -->
+    <div class="terminal-topbar">
+      <span class="dot dot-red"></span>
+      <span class="dot dot-yellow"></span>
+      <span class="dot dot-green"></span>
+      <span class="topbar-title">CALC//OS v3.7 — ADVANCED TERMINAL</span>
+      <span class="topbar-time" id="clock">00:00:00</span>
+    </div>
+
+    <!-- Main calculator body -->
+    <div class="calc-body">
+
+      <!-- Display Panel -->
+      <div class="display-panel">
+        <div class="display-meta">
+          <span class="mode-label" id="modeLabel">MODE: STANDARD</span>
+          <span class="angle-label" id="angleLabel">DEG</span>
+        </div>
+        <div class="history-line" id="historyLine">—</div>
+        <div class="expression-line" id="expressionLine">0</div>
+        <div class="cursor-blink">█</div>
+      </div>
+
+      <!-- Tab Modes -->
+      <div class="tabs">
+        <button class="tab active" data-mode="standard" onclick="setMode('standard')">STD</button>
+        <button class="tab" data-mode="scientific" onclick="setMode('scientific')">SCI</button>
+        <button class="tab" data-mode="programmer" onclick="setMode('programmer')">PROG</button>
+        <button class="tab" data-mode="matrix" onclick="setMode('matrix')">STAT</button>
+      </div>
+
+      <!-- Scientific Panel (hidden by default) -->
+      <div class="sci-panel hidden" id="sciPanel">
+        <button class="btn sci" onclick="insertFn('Math.sin(')">sin</button>
+        <button class="btn sci" onclick="insertFn('Math.cos(')">cos</button>
+        <button class="btn sci" onclick="insertFn('Math.tan(')">tan</button>
+        <button class="btn sci" onclick="insertFn('Math.asin(')">asin</button>
+        <button class="btn sci" onclick="insertFn('Math.acos(')">acos</button>
+        <button class="btn sci" onclick="insertFn('Math.atan(')">atan</button>
+        <button class="btn sci" onclick="insertFn('Math.log10(')">log</button>
+        <button class="btn sci" onclick="insertFn('Math.log(')">ln</button>
+        <button class="btn sci" onclick="insertFn('Math.sqrt(')">√</button>
+        <button class="btn sci" onclick="insertFn('Math.cbrt(')">∛</button>
+        <button class="btn sci" onclick="append('^')">xʸ</button>
+        <button class="btn sci" onclick="append('Math.PI')">π</button>
+        <button class="btn sci" onclick="append('Math.E')">e</button>
+        <button class="btn sci" onclick="insertFn('Math.abs(')">|x|</button>
+        <button class="btn sci" onclick="insertFn('factorial(')">n!</button>
+        <button class="btn sci" onclick="toggleAngle()">DEG/RAD</button>
+      </div>
+
+      <!-- Programmer Panel -->
+      <div class="prog-panel hidden" id="progPanel">
+        <div class="prog-display">
+          <span class="prog-row"><label>HEX</label><span id="hexVal">0</span></span>
+          <span class="prog-row"><label>BIN</label><span id="binVal">0</span></span>
+          <span class="prog-row"><label>OCT</label><span id="octVal">0</span></span>
+        </div>
+        <div class="prog-btns">
+          <button class="btn prog-hex" onclick="append('A')">A</button>
+          <button class="btn prog-hex" onclick="append('B')">B</button>
+          <button class="btn prog-hex" onclick="append('C')">C</button>
+          <button class="btn prog-hex" onclick="append('D')">D</button>
+          <button class="btn prog-hex" onclick="append('E')">E</button>
+          <button class="btn prog-hex" onclick="append('F')">F</button>
+          <button class="btn prog-op" onclick="append(' AND ')">AND</button>
+          <button class="btn prog-op" onclick="append(' OR ')">OR</button>
+          <button class="btn prog-op" onclick="append(' XOR ')">XOR</button>
+          <button class="btn prog-op" onclick="append(' NOT ')">NOT</button>
+          <button class="btn prog-op" onclick="append('<<')">LSH</button>
+          <button class="btn prog-op" onclick="append('>>')">RSH</button>
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="stat-panel hidden" id="statPanel">
+        <div class="stat-input">
+          <input type="text" id="statData" placeholder="Enter numbers: 1, 2, 3, 4, 5" />
+          <button class="btn stat-btn" onclick="calcStats()">ANALYZE</button>
+        </div>
+        <div class="stat-results" id="statResults"></div>
+      </div>
+
+      <!-- Main Keypad -->
+      <div class="keypad" id="keypad">
+        <!-- Row 1 -->
+        <button class="btn fn" onclick="clearAll()">AC</button>
+        <button class="btn fn" onclick="clearEntry()">CE</button>
+        <button class="btn fn" onclick="backspace()">⌫</button>
+        <button class="btn op" onclick="append('%')">%</button>
+        <button class="btn op glow" onclick="append('/')">÷</button>
+
+        <!-- Row 2 -->
+        <button class="btn num" onclick="append('7')">7</button>
+        <button class="btn num" onclick="append('8')">8</button>
+        <button class="btn num" onclick="append('9')">9</button>
+        <button class="btn op" onclick="append('**2')">x²</button>
+        <button class="btn op glow" onclick="append('*')">×</button>
+
+        <!-- Row 3 -->
+        <button class="btn num" onclick="append('4')">4</button>
+        <button class="btn num" onclick="append('5')">5</button>
+        <button class="btn num" onclick="append('6')">6</button>
+        <button class="btn op" onclick="append('(')"> ( </button>
+        <button class="btn op glow" onclick="append('-')">−</button>
+
+        <!-- Row 4 -->
+        <button class="btn num" onclick="append('1')">1</button>
+        <button class="btn num" onclick="append('2')">2</button>
+        <button class="btn num" onclick="append('3')">3</button>
+        <button class="btn op" onclick="append(')')"> ) </button>
+        <button class="btn op glow" onclick="append('+')">+</button>
+
+        <!-- Row 5 -->
+        <button class="btn num wide" onclick="append('0')">0</button>
+        <button class="btn num" onclick="append('.')">.</button>
+        <button class="btn op" onclick="append('Math.PI')">π</button>
+        <button class="btn eq glow" onclick="calculate()">=</button>
+      </div>
+
+      <!-- History Panel -->
+      <div class="history-panel">
+        <div class="history-header">▸ HISTORY LOG</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+    </div>
+    <!-- End calc-body -->
+
+    <div class="terminal-footer">
+      <span>SYS::READY</span>
+      <span id="footerExpr"></span>
+      <span>MEM: 0.0KB</span>
+    </div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
